@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>আমার মাসিক হিসাব</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17695a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="আমার হিসাব">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#12302a;--mute:#5d726c;--line:#d5e0dc;--brand:#17695a;--onbrand:#fff;--spend:#b3234f;--chip:#e2ece8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a17;--card:#162622;--ink:#e6f1ed;--mute:#9bb3ac;--line:#27403a;--brand:#4cc2a8;--onbrand:#06231c;--spend:#ff7a9c;--chip:#1c322d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a17;--card:#162622;--ink:#e6f1ed;--mute:#9bb3ac;--line:#27403a;--brand:#4cc2a8;--onbrand:#06231c;--spend:#ff7a9c;--chip:#1c322d;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;font-size:16px;line-height:1.45}
+main{max-width:640px;margin:0 auto;padding:16px 12px 60px}
+h1{font-size:24px;margin:4px 4px 12px;font-weight:700}
+h2{font-size:18px;margin:0;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
+input,button{font:inherit;color:var(--ink)}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.sal{background:var(--brand);color:var(--onbrand);border:0}
+.sal label{color:var(--onbrand);opacity:.85}
+.sal input{background:rgba(255,255,255,.95);color:#12302a;border:0;font-size:20px;font-weight:600}
+.sal .tot{font-size:13px;opacity:.9;margin-top:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;align-items:start}
+.cols .card{margin:0;padding:12px}
+.total{font-size:24px;font-weight:700;line-height:1.2;margin:2px 0 10px}
+.spend .total{color:var(--spend)}.keep .total{color:var(--brand)}
+.sub{font-size:13px;color:var(--mute)}
+.form{display:grid;gap:6px;margin-bottom:8px}
+.add{padding:10px;border:0;border-radius:10px;background:var(--brand);color:var(--onbrand);font-weight:600;cursor:pointer}
+.item{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.item .n{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}
+.item .a{font-weight:600;font-size:15px;white-space:nowrap}
+.x{border:0;background:var(--chip);width:28px;height:28px;flex:none;border-radius:50%;cursor:pointer;color:var(--mute);font-size:12px}
+.empty{color:var(--mute);font-size:14px;margin:6px 0}
+.hist{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;background:none;padding:10px 0;border-top:1px solid var(--line);cursor:pointer;font-size:15px}
+.hist.cur{font-weight:700}
+.hist span:last-child{color:var(--mute);font-size:13px;text-align:right}
+.note{color:var(--mute);font-size:13px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>আমার মাসিক হিসাব</h1>
+
+<section class="card sal">
+  <div class="row">
+    <div><label for="month">মাস</label><input type="month" id="month"></div>
+    <div><label for="salary">এই মাসে বেতন পেয়েছি (টাকা)</label><input id="salary" inputmode="decimal" placeholder="যেমন ৩০০০০"></div>
+  </div>
+  <div class="tot" id="salTxt"></div>
+</section>
+
+<div class="cols">
+  <section class="card spend" aria-label="খরচ">
+    <h2>খরচ</h2>
+    <div class="total" id="spendTot">৳ ০</div>
+    <div class="form">
+      <input id="sName" placeholder="কোথায়? (দোকান, রুম ভাড়া…)" aria-label="খরচের জায়গা">
+      <input id="sAmt" inputmode="decimal" placeholder="কত টাকা" aria-label="খরচের টাকা">
+      <button type="button" class="add" id="sAdd">খরচ যোগ করো</button>
+    </div>
+    <div id="sList"></div>
+  </section>
+
+  <section class="card keep" aria-label="খরচ হয়নি">
+    <h2>খরচ হয়নি</h2>
+    <div class="total" id="leftTot">৳ ০</div>
+    <div class="sub">বেতন থেকে খরচ বাদ দিলে যা থাকে</div>
+    <div class="form" style="margin-top:10px">
+      <input id="kName" placeholder="কোথায় রেখেছি? (ঐচ্ছিক)" aria-label="জমানোর জায়গা">
+      <input id="kAmt" inputmode="decimal" placeholder="কত টাকা" aria-label="জমানোর টাকা">
+      <button type="button" class="add" id="kAdd">লিখে রাখো</button>
+    </div>
+    <div id="kList"></div>
+  </section>
+</div>
+
+<section class="card">
+  <h2>আগের মাসগুলো</h2>
+  <div id="hist"></div>
+  <p class="note" id="storeNote"></p>
+</section>
+</main>
+
+<script>
+const KEY = "salary-tracker-v2";
+const $ = id => document.getElementById(id);
+let data = { months: {} }, cur = "", storeOK = true;
+try { const raw = localStorage.getItem(KEY) || localStorage.getItem("salary-tracker-v1"); if (raw) data = JSON.parse(raw); } catch (e) { storeOK = false; }
+if (!data || !data.months) data = { months: {} };
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { storeOK = false; $("storeNote").textContent = "এই ব্রাউজারে হিসাব সেভ করা যাচ্ছে না।"; }
+}
+const D = "০১২৩৪৫৬৭৮৯";
+function parse(s) {
+  const n = parseFloat(String(s).replace(/[০-৯]/g, d => D.indexOf(d)).replace(/[,৳\s]/g, ""));
+  return isFinite(n) && n >= 0 ? n : 0;
+}
+const fmt = n => Number(n).toLocaleString("bn-BD", { maximumFractionDigits: 2 });
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const monthName = k => { const [y, m] = k.split("-"); return new Date(+y, +m - 1, 1).toLocaleDateString("bn-BD", { month: "long", year: "numeric" }); };
+
+function get(k) {
+  const m = data.months[k] || (data.months[k] = { salary: 0, items: [] });
+  if (!m.items) m.items = [];
+  return m;
+}
+const spentOf = m => m.items.filter(i => i.kind !== "save").reduce((a, i) => a + i.amount, 0);
+
+function drawList(el, items, emptyTxt) {
+  el.innerHTML = items.length ? "" : '<p class="empty">' + emptyTxt + '</p>';
+  items.forEach(i => {
+    const d = document.createElement("div");
+    d.className = "item";
+    d.innerHTML = '<div class="n">' + esc(i.name) + '</div><div class="a">৳ ' + fmt(i.amount) + '</div><button type="button" class="x" aria-label="মুছে ফেলো">✕</button>';
+    d.querySelector(".x").onclick = () => { const m = get(cur); m.items = m.items.filter(x => x.id !== i.id); save(); render(); };
+    el.appendChild(d);
+  });
+}
+
+function render() {
+  const m = get(cur), spent = spentOf(m), left = m.salary - spent;
+  if (document.activeElement !== $("salary")) $("salary").value = m.salary || "";
+  $("salTxt").textContent = m.salary ? monthName(cur) + "-এ পেয়েছি ৳ " + fmt(m.salary) : "";
+  $("spendTot").textContent = "৳ " + fmt(spent);
+  $("leftTot").textContent = "৳ " + fmt(left);
+  drawList($("sList"), m.items.filter(i => i.kind !== "save"), "এখনো কোনো খরচ লেখা হয়নি।");
+  drawList($("kList"), m.items.filter(i => i.kind === "save"), "কোথায় টাকা রেখেছি, চাইলে এখানে লেখো।");
+
+  const H = $("hist"); H.innerHTML = "";
+  Object.keys(data.months).filter(k => data.months[k].salary || (data.months[k].items || []).length).sort().reverse().forEach(k => {
+    const mm = data.months[k];
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "hist" + (k === cur ? " cur" : "");
+    b.innerHTML = '<span>' + esc(monthName(k)) + '</span><span>বেতন ' + fmt(mm.salary) + '<br>খরচ ' + fmt(spentOf(mm)) + ' · হয়নি ' + fmt(mm.salary - spentOf(mm)) + '</span>';
+    b.onclick = () => { cur = k; $("month").value = k; render(); window.scrollTo({ top: 0 }); };
+    H.appendChild(b);
+  });
+  if (!H.children.length) H.innerHTML = '<p class="empty">হিসাব লিখলে এখানে মাসগুলো জমা হবে।</p>';
+  if (storeOK) $("storeNote").textContent = "হিসাব এই ব্রাউজারেই সেভ থাকে।";
+}
+
+function add(kind, nId, aId) {
+  const name = $(nId).value.trim(), amount = parse($(aId).value);
+  if (kind === "spend" && !name) { $(nId).focus(); return; }
+  if (!amount) { $(aId).focus(); return; }
+  get(cur).items.push({ id: Date.now() + Math.random(), name: name || "জমানো টাকা", amount, kind });
+  $(nId).value = ""; $(aId).value = "";
+  save(); render(); $(nId).focus();
+}
+$("sAdd").onclick = () => add("spend", "sName", "sAmt");
+$("kAdd").onclick = () => add("save", "kName", "kAmt");
+$("sAmt").onkeydown = e => { if (e.key === "Enter") add("spend", "sName", "sAmt"); };
+$("kAmt").onkeydown = e => { if (e.key === "Enter") add("save", "kName", "kAmt"); };
+$("salary").oninput = e => { get(cur).salary = parse(e.target.value); save(); render(); };
+$("month").onchange = e => { if (e.target.value) { cur = e.target.value; render(); } };
+
+const now = new Date();
+cur = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+$("month").value = cur;
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{});}
+</script>
+</body>
+</html>
